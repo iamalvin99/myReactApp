@@ -41,7 +41,7 @@ export const Login = ({getToken}) => {
             <div className="card mt-5 mx-auto mb-5 transparent-border" >
             <div className="card-body">
             <h1 className="display-4 text-center mb-4" style={{fontSize: '2rem'}}>Enter Crendtials to Access <br /> StaycationX APIs</h1>
-            <form onSubmit={handleSubmit} class="needs-validation" novalidate>
+            <form onSubmit={handleSubmit} className="needs-validation" noValidate>
             <div className="row align-items-center">
                 <label htmlFor="userid" className="col-sm-3 col-form-label">User ID:</label>
                 <div className="col-sm-9">
@@ -54,7 +54,7 @@ export const Login = ({getToken}) => {
                     <input type="password" id="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password" className="form-control" />
                 </div>
             </div>
-            <button type="submit" class="btn btn-primary mt-3 mb-3">Login</button>
+            <button type="submit" className="btn btn-primary mt-3 mb-3">Login</button>
             </form>
             </div>
         </div>
