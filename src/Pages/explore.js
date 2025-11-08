@@ -43,9 +43,6 @@ export const Explore = () => {
 function handleClick(hotel_name) {
 
     let hotel_Name = hotel_name;
-    
-    alert(`You clicked on ${hotel_name}`);
-
     fetchData(baseUrl, hotel_name).then(queryResults => {
         console.log(queryResults); // Logs the query results to the console
         debugger
