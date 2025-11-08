@@ -24,7 +24,8 @@ export const Explore = () => {
   const [hotel_name, setHotelName] = useState(null);
   const [lat, setLat] = useState(null);   
   const [long, setLong] = useState(null);  
-  const [pngdata, setPngdata] = useState(null); 
+  const [pngdata, setPngdata] = useState(null);
+  const [reviews, setReviews] = useState([]); 
 
   const getToken = (user, a_token) => {
     debugger
@@ -63,8 +64,40 @@ function handleClick(hotel_name) {
         let long = queryResults[index]['LONGITUDE'];
         // let coord = {'lat': lat, 'long': long, 'hotelName': mostMatch};
         let coord = {'lat': lat, 'long': long, 'hotelName': hotel_name};
-        getCoord(coord)});
+        getCoord(coord);
         
+        if (token && userid) {
+          const server_address = window.location.hostname;
+          const url = `http://${server_address}:5000`;
+          const encodedCredentials = btoa(`${userid}:${token}`);
+          const headers = {
+            Authorization: `Basic ${encodedCredentials}`,
+            'Content-Type': 'application/json',
+          };
+          
+          fetch(`${url}/api/review/getReviewByPackage`, {
+            method: 'POST',
+            headers: headers,
+            body: JSON.stringify({
+              hotel_name: hotel_name
+            })
+          })
+          .then(response => response.json())
+          .then(data => {
+            console.log('Reviews API Response:', data);
+            if (data.message === 'Reviews retrieved successfully' && Array.isArray(data.data)) {
+              setReviews(data.data);
+            } else {
+              console.error('Unexpected response format:', data);
+              setReviews([]);
+            }
+          })
+          .catch(error => {
+            console.error('Error fetching reviews:', error);
+            setReviews([]);
+          });
+        }
+    });
   }
   
   useEffect(function () {
@@ -172,13 +205,50 @@ function handleClick(hotel_name) {
                 <div style={{ marginTop: '20px' }}>
                     <ImageComponent blob={pngdata} hotel={hotel_name}/>
                     <div style={{ marginTop: '20px' }}>
-                        <Link to="/EXP" className="btn btn-success" onClick={() => {setPngdata(null);setHotelName(null);}}><i className="bi bi-toggles2"></i>Next</Link>
+                        <Link to="/EXP" className="btn btn-success" onClick={() => {setPngdata(null);setHotelName(null);setReviews([]);}}><i className="bi bi-toggles2"></i>Next</Link>
                         <Link to="/EXP/BOOK" className="btn btn-success"><i className="bi bi-toggles2"></i>Book</Link>
                         {/* <Link to={{ pathname: "/EXP/BOOK", state: { hotel_name: {hotel_name} }}}className="btn btn-success"><i className="bi bi-toggles2"></i>Book</Link> */}
                         <Routes>
                             <Route path="/BOOK" element={<Book hotel_name={hotel_name} set_hotel_name={setHotelName} />} /> 
                         </Routes>
                 </div>
+                
+                {reviews && reviews.length > 0 && (
+                  <div style={{ marginTop: '30px' }}>
+                    <h2 className="display-5 mb-4">Reviews for {hotel_name}</h2>
+                    <div className="row">
+                      {reviews.map((review, index) => (
+                        <div key={index} className="col-md-6 mb-4">
+                          <div className="card">
+                            <div className="card-body">
+                              <div className="d-flex justify-content-between align-items-start mb-2">
+                                <h5 className="card-title">{review.title}</h5>
+                                <span className="badge bg-primary">Rating: {review.rating}/5</span>
+                              </div>
+                              <p className="card-text"><strong>Customer:</strong> {review.customer}</p>
+                              <p className="card-text"><strong>Date:</strong> {review.date}</p>
+                              <p className="card-text"><strong>Package:</strong> {review.package}</p>
+                              <p className="card-text">{review.comment}</p>
+                              {review.image_url && (
+                                <img src={review.image_url} className="img-fluid mb-2" alt="Review" style={{ maxHeight: '200px', objectFit: 'cover' }} />
+                              )}
+                              {review.suggested_theme && (
+                                <p className="card-text"><small className="text-muted"><strong>Suggested Theme:</strong> {review.suggested_theme}</small></p>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                
+                {reviews && reviews.length === 0 && hotel_name && (
+                  <div style={{ marginTop: '30px' }}>
+                    <p className="text-muted">No reviews available for this package.</p>
+                  </div>
+                )}
+                
                 <button className="btn btn-primary" onClick={() => {setToken(null); om_setToken(null)}}>Logout</button> {/* Add the logout button here */}
                 </div>
                 
