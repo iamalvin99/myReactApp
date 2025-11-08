@@ -5,6 +5,7 @@ import { BrowserRouter as Router, Routes, Route, Link } from "react-router-dom";
 import { AuthContext } from "../context"; // Import the context
 import GenericButton from "../Components/Generic/GenericButton/GenericButton";
 import GenericModal from "../Components/Generic/GenericModal/GenericModal";
+import FormReview from "../Components/Form/formReview";
 
 function convertDateString(dateString) {
   // Step 1: Parse the input date string
@@ -26,7 +27,7 @@ function convertDateString(dateString) {
 
 export const Manage = () => {
   const [loadedBookings, setLoadedBookings] = useState([]);
-
+    
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedBooking, setSelectedBooking] = useState(null);
 
@@ -202,7 +203,12 @@ export const Manage = () => {
         )}
         {token && loadedBookings.length === 0 && (
           <div className="text-center">
-            <h1 className="display-4 mt-5 animate__animated animate__tada" style={{ fontSize: "2rem" }}>No bookings found</h1>
+            <h1
+              className="display-4 mt-5 animate__animated animate__tada"
+              style={{ fontSize: "2rem" }}
+            >
+              No bookings found
+            </h1>
           </div>
         )}
         {token && loadedBookings.length > 0 && (
@@ -251,11 +257,11 @@ export const Manage = () => {
                           }
                         />
                         <GenericButton
-                            label="Review"
-                            onClick={() =>
-                              handleReview(post.package, post.check_in_date)
-                            }
-                          />
+                          label="Review"
+                          onClick={() =>
+                            handleReview(post.package, post.check_in_date)
+                          }
+                        />
                       </td>
                     </tr>
                   ))}
@@ -273,7 +279,7 @@ export const Manage = () => {
         )}
         {isModalOpen && selectedBooking && (
           <GenericModal
-            title="Your booking details"
+            title="Review Details"
             isOpen={isModalOpen}
             onClose={() => {
               setIsModalOpen(false);
@@ -281,9 +287,12 @@ export const Manage = () => {
             }}
           >
             <div>
-              <h1>Review Booking</h1>
-              <p>Hotel Name: {selectedBooking.hotel_name}</p>
-              <p>Check-in Date: {selectedBooking.check_in_date}</p>
+              <FormReview
+                hotel_name={selectedBooking.hotel_name}
+                check_in_date={selectedBooking.check_in_date}
+                userid={userid}
+                token={token}
+              />
             </div>
           </GenericModal>
         )}
