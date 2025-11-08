@@ -33,7 +33,7 @@ export const Login = ({getToken}) => {
                 debugger
                 if (message !== null) { 
                     console.log(message);
-                    getToken(userid, message.token.token)}
+                    getToken(userid, message.token)}
             }).catch( error => console.log(error)) 
     }
     return (   
